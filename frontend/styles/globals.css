@@ -81,3 +81,20 @@ a { text-decoration: none; color: inherit; }
 .dynamic-bg {
   transition: background 1.5s ease;
 }
+
+select {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+select option {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+select option:hover,
+select option:checked {
+  background-color: #22c55e;
+  color: black;
+}
