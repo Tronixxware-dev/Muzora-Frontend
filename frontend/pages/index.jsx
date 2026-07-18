@@ -62,7 +62,7 @@ export default function HomePage() {
       {songs[0] && (
         <div
           className="relative rounded-2xl overflow-hidden mb-8 md:mb-10 cursor-pointer group"
-          style={{ background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)' }}
+          style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #16324f 50%, #0d2440 100%)' }}
           onClick={() => playSong(songs[0], songs)}
         >
           <div className="flex items-center gap-4 md:gap-8 p-5 md:p-8">
@@ -88,7 +88,7 @@ export default function HomePage() {
                 {songs[0].title}
               </h2>
               <p className="text-gray-300 text-sm md:text-lg">{songs[0].artist?.name}</p>
-              <p className="text-gray-500 text-xs md:text-sm mt-2">{songs[0].genre}</p>
+              <p className="text-gray-400 text-xs md:text-sm mt-2">{songs[0].genre}</p>
               <button
                 className="mt-4 flex items-center gap-2 bg-green-500 hover:bg-green-400 text-black font-bold rounded-full px-5 py-2 text-sm transition-all hover:scale-105"
                 onClick={(e) => { e.stopPropagation(); playSong(songs[0], songs); }}
@@ -97,7 +97,7 @@ export default function HomePage() {
               </button>
             </div>
           </div>
-          <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-green-500/10 rounded-full blur-3xl" />
+          <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-yellow-600/20 rounded-full blur-3xl" />
         </div>
       )}
 

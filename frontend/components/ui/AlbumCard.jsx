@@ -5,7 +5,11 @@ export default function AlbumCard({ album }) {
   return (
     <Link
       href={`/albums/${album._id}`}
-      className="bg-dark-200 hover:bg-dark-100 p-3 rounded-xl cursor-pointer group transition-all duration-300 block border border-white/5 hover:border-white/10"
+      className="p-3 rounded-xl cursor-pointer group transition-all duration-300 block border"
+      style={{
+        background: 'linear-gradient(135deg, #1e3a5f 0%, #16324f 100%)',
+        borderColor: 'rgba(255,255,255,0.08)',
+      }}
     >
       <div className="relative mb-3">
         <img
@@ -18,7 +22,7 @@ export default function AlbumCard({ album }) {
         </div>
       </div>
       <p className="text-white text-xs font-semibold truncate mb-0.5">{album.title}</p>
-      <p className="text-gray-500 text-xs truncate">{album.artist?.name}</p>
+      <p className="text-gray-400 text-xs truncate">{album.artist?.name}</p>
     </Link>
   );
 }

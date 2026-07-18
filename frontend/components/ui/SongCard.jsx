@@ -26,7 +26,7 @@ export function SongRow({ song, index, queue = [] }) {
       {/* Index / Equalizer */}
       <div className="w-5 flex-shrink-0 flex items-center justify-center">
         {isActive ? (
-          <Equalizer isPlaying={isPlaying} size="sm" color="#1db954" />
+          <Equalizer isPlaying={isPlaying} size="sm" color="#e8a325" />
         ) : (
           <>
             <span className="text-gray-500 text-sm group-hover:hidden block">{index + 1}</span>
@@ -91,7 +91,11 @@ export function SongCard({ song, queue = [] }) {
   return (
     <div
       onClick={handleClick}
-      className="bg-dark-200 hover:bg-dark-100 p-3 md:p-4 rounded-xl cursor-pointer group transition-all duration-300 border border-white/5 hover:border-white/10"
+      className="p-3 md:p-4 rounded-xl cursor-pointer group transition-all duration-300 border"
+      style={{
+        background: 'linear-gradient(135deg, #1e3a5f 0%, #16324f 100%)',
+        borderColor: 'rgba(255,255,255,0.08)',
+      }}
     >
       <div className="relative mb-3 md:mb-4">
         <img
@@ -107,10 +111,10 @@ export function SongCard({ song, queue = [] }) {
             : <FiPlay size={16} className="text-black ml-0.5" fill="currentColor" />}
         </div>
       </div>
-      <p className={`text-sm font-semibold truncate mb-0.5 ${isActive ? 'text-green-400' : 'text-white'}`}>
+      <p className={`text-sm font-semibold truncate mb-0.5 ${isActive ? 'text-yellow-400' : 'text-white'}`}>
         {song.title}
       </p>
-      <p className="text-xs text-gray-500 truncate">{song.artist?.name}</p>
+      <p className="text-xs text-gray-400 truncate">{song.artist?.name}</p>
     </div>
   );
 }

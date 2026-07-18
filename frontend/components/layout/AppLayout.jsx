@@ -24,7 +24,7 @@ export default function AppLayout({ children }) {
   const isDark = theme === 'dark';
 
   return (
-    <div className="flex flex-col h-screen bg-black overflow-hidden">
+    <div className="flex flex-col h-screen overflow-hidden" style={{ background: 'var(--bg-primary)' }}>
 
       {/* Top row: sidebar + main + right panel */}
       <div className="flex flex-1 min-h-0 gap-2 p-2 pb-0">
@@ -33,12 +33,12 @@ export default function AppLayout({ children }) {
         <aside className="hidden md:flex flex-col gap-2 w-64 flex-shrink-0">
 
           {/* Nav */}
-          <div className="bg-[#121212] rounded-xl p-4">
+          <div className="rounded-xl p-4" style={{ background: 'var(--bg-secondary)' }}>
             <Link href="/" className="flex items-center gap-3 mb-6 px-2">
-              <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 glow-box">
                 <FiMusic className="text-black" size={18} />
               </div>
-              <span className="font-bold text-white text-xl tracking-tight">Muzora</span>
+              <span className="glow-text font-bold text-xl tracking-tight">Muzora</span>
             </Link>
 
             <nav className="flex flex-col gap-1">
@@ -109,7 +109,7 @@ export default function AppLayout({ children }) {
           </div>
 
           {/* Library */}
-          <div className="bg-[#121212] rounded-xl flex-1 overflow-hidden flex flex-col">
+          <div className="rounded-xl flex-1 overflow-hidden flex flex-col" style={{ background: 'var(--bg-secondary)' }}>
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <span className="text-white font-bold text-sm flex items-center gap-2">
                 <FiList size={18} /> Your Library
@@ -184,15 +184,18 @@ export default function AppLayout({ children }) {
         </aside>
 
         {/* MAIN CONTENT */}
-        <main className="flex-1 bg-[#121212] rounded-xl overflow-y-auto min-w-0">
+        <main className="flex-1 rounded-xl overflow-y-auto min-w-0" style={{ background: 'var(--bg-secondary)' }}>
 
           {/* Mobile header */}
-          <div className="md:hidden flex items-center justify-between px-4 pt-6 pb-4 sticky top-0 bg-[#121212] z-10">
+          <div
+            className="md:hidden flex items-center justify-between px-4 pt-6 pb-4 sticky top-0 z-10"
+            style={{ background: 'var(--bg-secondary)' }}
+          >
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center glow-box">
                 <FiMusic className="text-black" size={16} />
               </div>
-              <span className="font-bold text-white text-lg">Muzora</span>
+              <span className="glow-text font-bold text-lg">Muzora</span>
             </div>
             <div className="flex items-center gap-3">
               <button onClick={toggleTheme} className="text-gray-400 hover:text-white">
@@ -240,7 +243,7 @@ export default function AppLayout({ children }) {
 
 function NowPlayingPanel({ song }) {
   return (
-    <div className="bg-[#121212] rounded-xl flex flex-col overflow-hidden h-full">
+    <div className="rounded-xl flex flex-col overflow-hidden h-full" style={{ background: 'var(--bg-secondary)' }}>
       <div className="p-4 border-b border-white/10">
         <p className="text-white font-bold text-sm">Now playing</p>
       </div>
