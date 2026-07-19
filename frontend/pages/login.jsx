@@ -32,13 +32,25 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-10">
-          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-            <FiMusic className="text-black" size={22} />
+          <div
+            className="w-12 h-12 rounded-full flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(135deg, #22d3ee, #0e7490)',
+              boxShadow: '0 0 12px rgba(34,211,238,0.6), 0 0 24px rgba(34,211,238,0.3)',
+            }}
+          >
+            <FiMusic className="text-white" size={22} />
           </div>
-          <span className="text-3xl font-bold text-white">Muzora</span>
+          <span className="logo-shimmer text-3xl font-bold">Muzora</span>
         </div>
 
-        <div className="bg-dark-200 rounded-2xl p-8">
+        <div
+          className="rounded-2xl p-8 border"
+          style={{
+            background: 'linear-gradient(135deg, rgba(34,211,238,0.06) 0%, rgba(14,116,144,0.03) 100%)',
+            borderColor: 'rgba(34,211,238,0.15)',
+          }}
+        >
           <h1 className="text-2xl font-bold text-white mb-2 text-center">Log in to Muzora</h1>
           <p className="text-gray-400 text-sm text-center mb-8">Welcome back!</p>
 
@@ -52,7 +64,7 @@ export default function LoginPage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full bg-dark-100 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-white/30 transition-colors"
+                  className="w-full bg-dark-100 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 transition-colors"
                   placeholder="you@example.com"
                 />
               </div>
@@ -67,7 +79,7 @@ export default function LoginPage() {
                   required
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full bg-dark-100 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-white/30 transition-colors"
+                  className="w-full bg-dark-100 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 transition-colors"
                   placeholder="••••••••"
                 />
               </div>
@@ -76,7 +88,13 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-green-500 hover:bg-green-400 text-black font-bold rounded-full py-3 text-sm transition-all disabled:opacity-50 hover:scale-105 active:scale-100 mt-2"
+              className="w-full text-black font-bold rounded-full py-3 text-sm transition-all disabled:opacity-50 hover:scale-105 active:scale-100 mt-2 relative overflow-hidden"
+              style={{
+                background: 'linear-gradient(90deg, #0e7490 0%, #22d3ee 25%, #a5f3fc 50%, #22d3ee 75%, #0e7490 100%)',
+                backgroundSize: '200% auto',
+                animation: 'shimmer 3s linear infinite',
+                boxShadow: '0 0 16px rgba(34,211,238,0.6), 0 0 32px rgba(34,211,238,0.3)',
+              }}
             >
               {loading ? 'Logging in...' : 'Log in'}
             </button>
@@ -85,7 +103,7 @@ export default function LoginPage() {
           <div className="mt-8 pt-6 border-t border-white/10 text-center">
             <p className="text-gray-500 text-sm">
               Don't have an account?{' '}
-              <Link href="/register" className="text-white font-medium hover:text-green-500 transition-colors">
+              <Link href="/register" className="text-white font-medium hover:text-cyan-400 transition-colors">
                 Sign up for Muzora
               </Link>
             </p>

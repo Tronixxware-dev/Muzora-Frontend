@@ -4,7 +4,7 @@ import { SongCard, SongRow } from '../components/ui/SongCard';
 import AlbumCard from '../components/ui/AlbumCard';
 import api from '../lib/api';
 import { useAuthStore, usePlayerStore } from '../context/store';
-import { FiPlay, FiTrendingUp, FiStar, FiZap } from 'react-icons/fi';
+import { FiPlay, FiPause, FiTrendingUp, FiStar, FiZap } from 'react-icons/fi';
 import Link from 'next/link';
 
 function getGreeting() {
@@ -20,7 +20,7 @@ export default function HomePage() {
   const [artists, setArtists] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user }  = useAuthStore();
-  const playSong  = usePlayerStore((s) => s.playSong);
+  const { playSong, currentSong, isPlaying, togglePlay } = usePlayerStore();
 
   useEffect(() => {
     Promise.all([
@@ -41,11 +41,21 @@ export default function HomePage() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center h-64">
-          <div className="w-8 h-8 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
         </div>
       </AppLayout>
     );
   }
+
+  const heroSong = songs[0];
+  const isHeroActive = heroSong && currentSong && String(currentSong._id) === String(heroSong._id);
+  const isHeroPlaying = isHeroActive && isPlaying;
+
+  const handleHeroClick = () => {
+    if (!heroSong) return;
+    if (isHeroActive) togglePlay();
+    else playSong(heroSong, songs);
+  };
 
   return (
     <AppLayout>
@@ -59,22 +69,26 @@ export default function HomePage() {
       </div>
 
       {/* Featured hero song */}
-      {songs[0] && (
+      {heroSong && (
         <div
           className="relative rounded-2xl overflow-hidden mb-8 md:mb-10 cursor-pointer group"
           style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #16324f 50%, #0d2440 100%)' }}
-          onClick={() => playSong(songs[0], songs)}
+          onClick={handleHeroClick}
         >
           <div className="flex items-center gap-4 md:gap-8 p-5 md:p-8">
             <div className="relative flex-shrink-0">
               <img
-                src={songs[0].coverUrl || '/placeholder.png'}
-                alt={songs[0].title}
+                src={heroSong.coverUrl || '/placeholder.png'}
+                alt={heroSong.title}
                 className="w-24 h-24 md:w-40 md:h-40 rounded-xl object-cover shadow-2xl"
               />
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className={`absolute inset-0 flex items-center justify-center transition-opacity ${
+                isHeroActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+              }`}>
                 <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-xl">
-                  <FiPlay size={20} className="text-black ml-1" fill="currentColor" />
+                  {isHeroPlaying
+                    ? <FiPause size={20} className="text-black" fill="currentColor" />
+                    : <FiPlay size={20} className="text-black ml-1" fill="currentColor" />}
                 </div>
               </div>
             </div>
@@ -85,15 +99,19 @@ export default function HomePage() {
                 </span>
               </div>
               <h2 className="text-white text-2xl md:text-4xl font-bold truncate mb-1">
-                {songs[0].title}
+                {heroSong.title}
               </h2>
-              <p className="text-gray-300 text-sm md:text-lg">{songs[0].artist?.name}</p>
-              <p className="text-gray-400 text-xs md:text-sm mt-2">{songs[0].genre}</p>
+              <p className="text-gray-300 text-sm md:text-lg">{heroSong.artist?.name}</p>
+              <p className="text-gray-400 text-xs md:text-sm mt-2">{heroSong.genre}</p>
               <button
                 className="mt-4 flex items-center gap-2 bg-green-500 hover:bg-green-400 text-black font-bold rounded-full px-5 py-2 text-sm transition-all hover:scale-105"
-                onClick={(e) => { e.stopPropagation(); playSong(songs[0], songs); }}
+                onClick={(e) => { e.stopPropagation(); handleHeroClick(); }}
               >
-                <FiPlay size={14} fill="currentColor" /> Play now
+                {isHeroPlaying ? (
+                  <><FiPause size={14} fill="currentColor" /> Pause</>
+                ) : (
+                  <><FiPlay size={14} fill="currentColor" /> Play now</>
+                )}
               </button>
             </div>
           </div>

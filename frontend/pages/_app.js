@@ -1,14 +1,16 @@
 import '../styles/globals.css';
 import { useEffect } from 'react';
-import { useAuthStore } from '../context/store';
+import { useAuthStore, usePlayerStore } from '../context/store';
 import { ThemeProvider } from '../context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
 
 export default function App({ Component, pageProps }) {
-  const initAuth = useAuthStore((s) => s.initAuth);
+  const initAuth   = useAuthStore((s) => s.initAuth);
+  const initPlayer = usePlayerStore((s) => s.initPlayer);
 
   useEffect(() => {
     initAuth();
+    initPlayer();
   }, []);
 
   return (

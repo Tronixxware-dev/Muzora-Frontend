@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Player from '../player/Player';
+import SidebarCarousel from './SidebarCarousel';
 import { useAuthStore, usePlayerStore } from '../../context/store';
 import { useTheme } from '../../context/ThemeContext';
 import {
@@ -15,6 +16,122 @@ const libraryItems = [
   { href: '/liked',     label: 'Liked songs',     icon: FiHeart, type: 'Playlist' },
   { href: '/history',   label: 'Recently played', icon: FiClock, type: 'Playlist' },
 ];
+
+const topNavItems = [
+  { href: '/',              icon: FiHome,        label: 'Home' },
+  { href: '/search',        icon: FiSearch,      label: 'Search' },
+  { href: '/trending',      icon: FiTrendingUp,  label: 'Trending' },
+  { href: '/new-releases',  icon: FiStar,        label: 'New releases' },
+  { href: '/recommended',   icon: FiZap,         label: 'Recommended' },
+  { href: '/notifications', icon: FiBell,        label: 'Notifications' },
+];
+
+function ProfileAvatar({ user, size = 32, active = false }) {
+  return (
+    <div
+      className="flex items-center justify-center overflow-hidden flex-shrink-0 rounded-full"
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        background: 'linear-gradient(135deg, #22d3ee 0%, #0e7490 100%)',
+        border: active ? '2px solid #22d3ee' : '2px solid rgba(255,255,255,0.15)',
+        boxShadow: active ? '0 0 12px rgba(34,211,238,0.6)' : 'none',
+      }}
+    >
+      {user?.avatar ? (
+        <img src={user.avatar} className="w-full h-full object-cover" />
+      ) : (
+        <FiUser size={size * 0.55} className="text-white" />
+      )}
+    </div>
+  );
+}
+
+function TopIconNav({ router, isDark, toggleTheme, user, logout }) {
+  return (
+    <div
+      className="hidden md:flex items-center justify-between sticky top-0 z-10 px-4 py-3"
+      style={{
+        background: 'rgba(10,10,10,0.75)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(34,211,238,0.12)',
+      }}
+    >
+      <div
+        className="flex items-center gap-1 rounded-full px-2 py-1.5"
+        style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.12)' }}
+      >
+        {topNavItems.map(({ href, icon: Icon, label }) => {
+          const active = router.pathname === href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              title={label}
+              className="relative flex items-center justify-center rounded-full transition-all"
+              style={{
+                width: '38px',
+                height: '38px',
+                color: active ? '#22d3ee' : 'rgba(255,255,255,0.55)',
+                background: active ? 'rgba(34,211,238,0.15)' : 'transparent',
+                boxShadow: active ? '0 0 12px rgba(34,211,238,0.5)' : 'none',
+              }}
+            >
+              <Icon size={18} />
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          onClick={toggleTheme}
+          title={isDark ? 'Light mode' : 'Dark mode'}
+          className="flex items-center justify-center rounded-full transition-all"
+          style={{ width: '38px', height: '38px', color: 'rgba(255,255,255,0.55)' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#22d3ee')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
+        >
+          {isDark ? <FiSun size={18} /> : <FiMoon size={18} />}
+        </button>
+
+        {user?.role === 'admin' && (
+          <Link
+            href="/admin"
+            title="Admin panel"
+            className="flex items-center justify-center rounded-full transition-all"
+            style={{
+              width: '38px',
+              height: '38px',
+              color: router.pathname.startsWith('/admin') ? '#facc15' : 'rgba(250,204,21,0.6)',
+              background: router.pathname.startsWith('/admin') ? 'rgba(250,204,21,0.15)' : 'transparent',
+              boxShadow: router.pathname.startsWith('/admin') ? '0 0 12px rgba(250,204,21,0.5)' : 'none',
+            }}
+          >
+            <FiShield size={18} />
+          </Link>
+        )}
+
+        <Link href="/profile" title="Profile">
+          <ProfileAvatar user={user} size={36} active={router.pathname === '/profile'} />
+        </Link>
+
+        {user && (
+          <button
+            onClick={logout}
+            title="Log out"
+            className="flex items-center justify-center rounded-full transition-all"
+            style={{ width: '38px', height: '38px', color: 'rgba(255,255,255,0.4)' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#f87171')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.4)')}
+          >
+            <FiLogOut size={17} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AppLayout({ children }) {
   const router             = useRouter();
@@ -32,80 +149,22 @@ export default function AppLayout({ children }) {
         {/* LEFT SIDEBAR */}
         <aside className="hidden md:flex flex-col gap-2 w-64 flex-shrink-0">
 
-          {/* Nav */}
+          {/* Logo + carousel */}
           <div className="rounded-xl p-4" style={{ background: 'var(--bg-secondary)' }}>
-            <Link href="/" className="flex items-center gap-3 mb-6 px-2">
-              <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 glow-box">
-                <FiMusic className="text-black" size={18} />
+            <Link href="/" className="flex items-center gap-3 mb-4 px-2">
+              <div
+                className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: 'linear-gradient(135deg, #22d3ee, #0e7490)',
+                  boxShadow: '0 0 12px rgba(34,211,238,0.6), 0 0 24px rgba(34,211,238,0.3)',
+                }}
+              >
+                <FiMusic className="text-white" size={18} />
               </div>
-              <span className="glow-text font-bold text-xl tracking-tight">Muzora</span>
+              <span className="logo-shimmer font-bold text-xl tracking-tight">Muzora</span>
             </Link>
 
-            <nav className="flex flex-col gap-1">
-              <Link
-                href="/"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiHome size={22} /> Home
-              </Link>
-              <Link
-                href="/search"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/search' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiSearch size={22} /> Search
-              </Link>
-              <Link
-                href="/trending"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/trending' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiTrendingUp size={22} /> Trending
-              </Link>
-              <Link
-                href="/new-releases"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/new-releases' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiStar size={22} /> New releases
-              </Link>
-              <Link
-                href="/recommended"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/recommended' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiZap size={22} /> Recommended
-              </Link>
-              <Link
-                href="/notifications"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/notifications' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiBell size={22} /> Notifications
-              </Link>
-              <Link
-                href="/profile"
-                className={`flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  router.pathname === '/profile' ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                <FiUser size={22} /> Profile
-              </Link>
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white transition-all w-full"
-              >
-                {isDark ? <FiSun size={22} /> : <FiMoon size={22} />}
-                {isDark ? 'Light mode' : 'Dark mode'}
-              </button>
-            </nav>
+            <SidebarCarousel />
           </div>
 
           {/* Library */}
@@ -142,70 +201,39 @@ export default function AppLayout({ children }) {
                   </div>
                 </Link>
               ))}
-
-              {user?.role === 'admin' && (
-                <Link
-                  href="/admin"
-                  className={`flex items-center gap-3 px-2 py-2 rounded-lg cursor-pointer transition-all hover:bg-white/10 mt-1 ${
-                    router.pathname.startsWith('/admin') ? 'bg-white/10' : ''
-                  }`}
-                >
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-600 to-yellow-400 flex items-center justify-center flex-shrink-0">
-                    <FiShield size={18} className="text-black" />
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-medium">Admin panel</p>
-                    <p className="text-gray-500 text-xs">Management</p>
-                  </div>
-                </Link>
-              )}
             </div>
-
-            {/* User at bottom of library */}
-            {user && (
-              <div className="border-t border-white/10 px-4 py-3 flex items-center gap-3">
-                <Link href="/profile" className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-black font-bold text-sm flex-shrink-0 overflow-hidden">
-                    {user.avatar
-                      ? <img src={user.avatar} className="w-full h-full object-cover" />
-                      : user.name?.[0]?.toUpperCase()}
-                  </div>
-                  <p className="text-white text-sm font-medium truncate">{user.name}</p>
-                </Link>
-                <button
-                  onClick={logout}
-                  className="text-gray-500 hover:text-red-400 transition-colors flex-shrink-0"
-                >
-                  <FiLogOut size={16} />
-                </button>
-              </div>
-            )}
           </div>
         </aside>
 
         {/* MAIN CONTENT */}
-        <main className="flex-1 rounded-xl overflow-y-auto min-w-0" style={{ background: 'var(--bg-secondary)' }}>
+        <main className="flex-1 rounded-xl overflow-y-auto min-w-0 flex flex-col" style={{ background: 'var(--bg-secondary)' }}>
+
+          {/* Desktop icon nav header */}
+          <TopIconNav router={router} isDark={isDark} toggleTheme={toggleTheme} user={user} logout={logout} />
 
           {/* Mobile header */}
           <div
             className="md:hidden flex items-center justify-between px-4 pt-6 pb-4 sticky top-0 z-10"
             style={{ background: 'var(--bg-secondary)' }}
           >
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center glow-box">
-                <FiMusic className="text-black" size={16} />
+            <Link href="/" className="flex items-center gap-2">
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, #22d3ee, #0e7490)',
+                  boxShadow: '0 0 12px rgba(34,211,238,0.6), 0 0 24px rgba(34,211,238,0.3)',
+                }}
+              >
+                <FiMusic className="text-white" size={16} />
               </div>
-              <span className="glow-text font-bold text-lg">Muzora</span>
-            </div>
+              <span className="logo-shimmer font-bold text-lg">Muzora</span>
+            </Link>
             <div className="flex items-center gap-3">
-              <button onClick={toggleTheme} className="text-gray-400 hover:text-white">
+              <button onClick={toggleTheme} className="text-[#22d3ee]">
                 {isDark ? <FiSun size={20} /> : <FiMoon size={20} />}
               </button>
-              <Link href="/notifications" className="text-gray-400 hover:text-white">
+              <Link href="/notifications" className="text-[#22d3ee]">
                 <FiBell size={20} />
-              </Link>
-              <Link href="/profile" className="text-gray-400 hover:text-white">
-                <FiUser size={20} />
               </Link>
               {user?.role === 'admin' && (
                 <Link href="/admin" className="text-yellow-400">
@@ -213,14 +241,17 @@ export default function AppLayout({ children }) {
                 </Link>
               )}
               {user && (
-                <button onClick={logout} className="text-gray-400 hover:text-red-400">
+                <button onClick={logout} className="text-[#22d3ee]">
                   <FiLogOut size={20} />
                 </button>
               )}
+              <Link href="/profile">
+                <ProfileAvatar user={user} size={28} active={router.pathname === '/profile'} />
+              </Link>
             </div>
           </div>
 
-          <div className="px-4 md:px-6 py-4 md:py-6 pb-6">
+          <div className="px-4 md:px-6 py-4 md:py-6 pb-6 flex-1">
             {children}
           </div>
         </main>

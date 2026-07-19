@@ -5,11 +5,12 @@ export default function AlbumCard({ album }) {
   return (
     <Link
       href={`/albums/${album._id}`}
-      className="p-3 rounded-xl cursor-pointer group transition-all duration-300 block border"
+      className="p-3 rounded-xl cursor-pointer group transition-all duration-300 block"
       style={{
-        background: 'linear-gradient(135deg, #1e3a5f 0%, #16324f 100%)',
-        borderColor: 'rgba(255,255,255,0.08)',
+        background: 'linear-gradient(135deg, #0e2a33 0%, #06131a 100%)',
       }}
+      onMouseEnter={(e) => (e.currentTarget.style.background = 'linear-gradient(135deg, #164654 0%, #0d232b 100%)')}
+      onMouseLeave={(e) => (e.currentTarget.style.background = 'linear-gradient(135deg, #0e2a33 0%, #06131a 100%)')}
     >
       <div className="relative mb-3">
         <img
@@ -22,7 +23,7 @@ export default function AlbumCard({ album }) {
         </div>
       </div>
       <p className="text-white text-xs font-semibold truncate mb-0.5">{album.title}</p>
-      <p className="text-gray-400 text-xs truncate">{album.artist?.name}</p>
+      <p className="text-gray-300 text-xs truncate">{album.artist?.name}</p>
     </Link>
   );
 }

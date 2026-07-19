@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePlayerStore } from '../../context/store';
 import {
   FiPlay, FiPause, FiSkipBack, FiSkipForward,
@@ -22,9 +22,9 @@ function Equalizer({ isPlaying }) {
           style={{
             width: '3px',
             borderRadius: '2px',
-            background: `linear-gradient(to top, #1db954, #00ffcc)`,
+            background: `linear-gradient(to top, #22d3ee, #a5f3fc)`,
             height: isPlaying ? `${h * 100}%` : '20%',
-            boxShadow: isPlaying ? '0 0 6px #1db954, 0 0 12px #00ffcc44' : 'none',
+            boxShadow: isPlaying ? '0 0 6px #22d3ee, 0 0 12px #a5f3fc44' : 'none',
             animation: isPlaying ? `eq${i} ${0.4 + i * 0.1}s ease-in-out infinite alternate` : 'none',
             transformOrigin: 'bottom',
           }}
@@ -43,18 +43,16 @@ function Equalizer({ isPlaying }) {
 }
 
 export default function Player() {
-  const audioRef   = useRef(null);
   const [liked,    setLiked]    = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [neonColor, setNeonColor] = useState('29, 185, 84');
+  const [neonColor, setNeonColor] = useState('34, 211, 238');
 
   const {
     currentSong, isPlaying, volume, progress, duration,
     shuffle, repeat, showLyrics,
     togglePlay, playNext, playPrev,
     toggleShuffle, toggleRepeat, toggleLyrics,
-    setProgress, setDuration, setVolume,
-    queue, queueIndex,
+    setVolume, seek,
   } = usePlayerStore();
 
   useEffect(() => {
@@ -74,27 +72,9 @@ export default function Player() {
     };
   }, [currentSong]);
 
-  useEffect(() => {
-    if (!audioRef.current) return;
-    if (isPlaying) audioRef.current.play().catch(() => {});
-    else audioRef.current.pause();
-  }, [isPlaying]);
-
-  useEffect(() => {
-    if (!currentSong || !audioRef.current) return;
-    audioRef.current.src = currentSong.audioUrl;
-    audioRef.current.load();
-    audioRef.current.play().catch(() => {});
-  }, [currentSong]);
-
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
-
   const handleSeek = (e) => {
     const val = Number(e.target.value);
-    setProgress(val);
-    if (audioRef.current) audioRef.current.currentTime = val;
+    seek(val);
   };
 
   const pct = duration ? (progress / duration) * 100 : 0;
@@ -102,26 +82,18 @@ export default function Player() {
 
   return (
     <>
-      <audio
-        ref={audioRef}
-        onTimeUpdate={(e) => setProgress(e.target.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.target.duration)}
-        onEnded={playNext}
-      />
-
       {/* MOBILE FULLSCREEN */}
       {expanded && currentSong && (
         <div
-          className="md:hidden fixed inset-0 z-50 flex flex-col"
+          className="md:hidden fixed inset-0 z-50 flex flex-col player-shimmer-bg"
           style={{
-            background: '#050505',
             borderTop: `1px solid rgba(${neonColor},0.3)`,
           }}
         >
           <div style={{
             position: 'absolute', top: 0, left: 0, right: 0, height: '2px',
-            background: `linear-gradient(90deg, transparent, rgba(${neonColor},1), #1db954, rgba(${neonColor},1), transparent)`,
-            boxShadow: `0 0 20px rgba(${neonColor},0.8), 0 0 40px rgba(29,185,84,0.4)`,
+            background: `linear-gradient(90deg, transparent, rgba(${neonColor},1), #22d3ee, rgba(${neonColor},1), transparent)`,
+            boxShadow: `0 0 20px rgba(${neonColor},0.8), 0 0 40px rgba(34,211,238,0.4)`,
           }} />
 
           <div className="flex items-center justify-between px-6 pt-14 pb-4">
@@ -132,7 +104,7 @@ export default function Player() {
               <Equalizer isPlaying={isPlaying} />
             </div>
             <button onClick={toggleLyrics}>
-              <FiMic size={20} style={{ color: showLyrics ? '#1db954' : 'rgba(255,255,255,0.3)' }} />
+              <FiMic size={20} style={{ color: showLyrics ? '#22d3ee' : 'rgba(255,255,255,0.3)' }} />
             </button>
           </div>
 
@@ -141,9 +113,9 @@ export default function Player() {
               <div style={{
                 position: 'absolute', inset: '-3px',
                 borderRadius: '20px',
-                background: `linear-gradient(135deg, rgba(${neonColor},0.8), #1db954, rgba(${neonColor},0.4))`,
+                background: `linear-gradient(135deg, rgba(${neonColor},0.8), #22d3ee, rgba(${neonColor},0.4))`,
                 padding: '2px',
-                boxShadow: `0 0 30px rgba(${neonColor},0.6), 0 0 60px rgba(29,185,84,0.3)`,
+                boxShadow: `0 0 30px rgba(${neonColor},0.6), 0 0 60px rgba(34,211,238,0.3)`,
               }} />
               <img
                 src={currentSong.coverUrl}
@@ -166,10 +138,10 @@ export default function Player() {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <p style={{ color: 'white', fontSize: '22px', fontWeight: 700, margin: 0 }}>{currentSong.title}</p>
-                <p style={{ color: `rgba(${neonColor},0.7)`, fontSize: '14px', marginTop: '4px' }}>{currentSong.artist?.name}</p>
+                <p style={{ color: '#ffffff', fontWeight: 700, fontSize: '16px', marginTop: '4px' }}>{currentSong.artist?.name}</p>
               </div>
               <button onClick={() => setLiked(!liked)}>
-                <FiHeart size={24} style={{ color: liked ? '#1db954' : 'rgba(255,255,255,0.3)' }} fill={liked ? 'currentColor' : 'none'} />
+                <FiHeart size={24} style={{ color: liked ? '#22d3ee' : 'rgba(255,255,255,0.3)' }} fill={liked ? 'currentColor' : 'none'} />
               </button>
             </div>
 
@@ -177,9 +149,9 @@ export default function Player() {
               <div style={{
                 position: 'absolute', top: 0, left: 0,
                 width: `${pct}%`, height: '100%',
-                background: `linear-gradient(90deg, rgba(${neonColor},0.8), #1db954, #00ffcc)`,
+                background: `linear-gradient(90deg, rgba(${neonColor},0.8), #22d3ee, #a5f3fc)`,
                 borderRadius: '2px',
-                boxShadow: `0 0 8px rgba(${neonColor},0.6), 0 0 20px rgba(29,185,84,0.4)`,
+                boxShadow: `0 0 8px rgba(${neonColor},0.6), 0 0 20px rgba(34,211,238,0.4)`,
               }} />
               <div style={{
                 position: 'absolute', top: '50%', left: `${pct}%`,
@@ -187,7 +159,7 @@ export default function Player() {
                 width: '12px', height: '12px',
                 background: 'white',
                 borderRadius: '50%',
-                boxShadow: `0 0 10px rgba(${neonColor},0.8), 0 0 20px rgba(29,185,84,0.6)`,
+                boxShadow: `0 0 10px rgba(${neonColor},0.8), 0 0 20px rgba(34,211,238,0.6)`,
               }} />
               <input type="range" min={0} max={duration || 100} value={progress} step={1} onChange={handleSeek}
                 style={{ position: 'absolute', inset: 0, width: '100%', opacity: 0, cursor: 'pointer', height: '100%' }} />
@@ -198,7 +170,7 @@ export default function Player() {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
               <button onClick={toggleShuffle} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <FiShuffle size={22} style={{ color: shuffle ? '#1db954' : 'rgba(255,255,255,0.4)' }} />
+                <FiShuffle size={22} style={{ color: shuffle ? '#22d3ee' : 'rgba(255,255,255,0.4)' }} />
               </button>
               <button onClick={playPrev} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
                 <FiSkipBack size={34} style={{ color: 'white' }} fill="white" />
@@ -208,10 +180,10 @@ export default function Player() {
                 onClick={togglePlay}
                 style={{
                   width: '70px', height: '70px', borderRadius: '50%',
-                  background: `linear-gradient(135deg, rgba(${neonColor},0.9), #1db954)`,
+                  background: `linear-gradient(135deg, rgba(${neonColor},0.9), #22d3ee)`,
                   border: 'none', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: `0 0 30px rgba(${neonColor},0.7), 0 0 60px rgba(29,185,84,0.4), inset 0 1px 0 rgba(255,255,255,0.2)`,
+                  boxShadow: `0 0 30px rgba(${neonColor},0.7), 0 0 60px rgba(34,211,238,0.4), inset 0 1px 0 rgba(255,255,255,0.2)`,
                 }}
               >
                 {isPlaying
@@ -223,14 +195,14 @@ export default function Player() {
                 <FiSkipForward size={34} style={{ color: 'white' }} fill="white" />
               </button>
               <button onClick={toggleRepeat} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <RepeatIcon size={22} style={{ color: repeat !== 'none' ? '#1db954' : 'rgba(255,255,255,0.4)' }} />
+                <RepeatIcon size={22} style={{ color: repeat !== 'none' ? '#22d3ee' : 'rgba(255,255,255,0.4)' }} />
               </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <FiVolumeX size={16} style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0 }} />
               <div style={{ flex: 1, height: '3px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', position: 'relative' }}>
-                <div style={{ width: `${volume * 100}%`, height: '100%', background: '#1db954', borderRadius: '2px', boxShadow: '0 0 8px #1db954' }} />
+                <div style={{ width: `${volume * 100}%`, height: '100%', background: '#22d3ee', borderRadius: '2px', boxShadow: '0 0 8px #22d3ee' }} />
                 <input type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => setVolume(Number(e.target.value))}
                   style={{ position: 'absolute', inset: 0, width: '100%', opacity: 0, cursor: 'pointer' }} />
               </div>
@@ -242,16 +214,16 @@ export default function Player() {
 
       {/* BOTTOM BAR */}
       {!currentSong ? (
-        <div style={{ height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#050505', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+        <div className="player-shimmer-bg" style={{ height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
           <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: '13px' }}>No song playing</p>
         </div>
       ) : (
-        <div style={{ position: 'relative', background: '#050505', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="player-shimmer-bg" style={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
 
           <div style={{
             position: 'absolute', top: 0, left: 0, right: 0, height: '1px',
-            background: `linear-gradient(90deg, transparent 0%, rgba(${neonColor},0.8) 25%, #1db954 50%, rgba(${neonColor},0.8) 75%, transparent 100%)`,
-            boxShadow: `0 0 15px rgba(${neonColor},0.5), 0 0 30px rgba(29,185,84,0.3)`,
+            background: `linear-gradient(90deg, transparent 0%, rgba(${neonColor},0.8) 25%, #22d3ee 50%, rgba(${neonColor},0.8) 75%, transparent 100%)`,
+            boxShadow: `0 0 15px rgba(${neonColor},0.5), 0 0 30px rgba(34,211,238,0.3)`,
           }} />
 
           <div
@@ -261,8 +233,8 @@ export default function Player() {
             <div style={{
               position: 'absolute', top: 0, left: 0,
               width: `${pct}%`, height: '100%',
-              background: `linear-gradient(90deg, rgba(${neonColor},0.9), #1db954, #00ffcc)`,
-              boxShadow: `0 0 10px rgba(${neonColor},0.6), 0 0 25px rgba(29,185,84,0.5)`,
+              background: `linear-gradient(90deg, rgba(${neonColor},0.9), #22d3ee, #a5f3fc)`,
+              boxShadow: `0 0 10px rgba(${neonColor},0.6), 0 0 25px rgba(34,211,238,0.5)`,
             }} />
             <div style={{
               position: 'absolute', top: '50%',
@@ -295,15 +267,15 @@ export default function Player() {
             />
             <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => setExpanded(true)}>
               <p style={{ color: 'white', fontSize: '13px', fontWeight: 600, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{currentSong.title}</p>
-              <p style={{ color: `rgba(${neonColor},0.6)`, fontSize: '11px', margin: '3px 0 0' }}>{currentSong.artist?.name}</p>
+              <p style={{ color: '#ffffff', fontWeight: 700, fontSize: '13px', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{currentSong.artist?.name}</p>
             </div>
             <Equalizer isPlaying={isPlaying} />
             <button onClick={togglePlay} style={{
               width: '40px', height: '40px', borderRadius: '50%', flexShrink: 0,
-              background: `linear-gradient(135deg, rgba(${neonColor},0.9), #1db954)`,
+              background: `linear-gradient(135deg, rgba(${neonColor},0.9), #22d3ee)`,
               border: 'none', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: `0 0 15px rgba(${neonColor},0.6), 0 0 30px rgba(29,185,84,0.3)`,
+              boxShadow: `0 0 15px rgba(${neonColor},0.6), 0 0 30px rgba(34,211,238,0.3)`,
             }}>
               {isPlaying ? <FiPause size={17} color="black" fill="black" /> : <FiPlay size={17} color="black" fill="black" style={{ marginLeft: '2px' }} />}
             </button>
@@ -322,7 +294,7 @@ export default function Player() {
                   style={{
                     width: '52px', height: '52px', borderRadius: '10px', objectFit: 'cover',
                     border: `1px solid rgba(${neonColor},0.6)`,
-                    boxShadow: `0 0 20px rgba(${neonColor},0.5), 0 0 40px rgba(29,185,84,0.2)`,
+                    boxShadow: `0 0 20px rgba(${neonColor},0.5), 0 0 40px rgba(34,211,238,0.2)`,
                   }}
                 />
                 {isPlaying && (
@@ -340,13 +312,13 @@ export default function Player() {
                 <p style={{ color: 'white', fontSize: '13px', fontWeight: 600, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {currentSong.title}
                 </p>
-                <p style={{ color: `rgba(${neonColor},0.6)`, fontSize: '11px', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ color: '#ffffff', fontWeight: 700, fontSize: '13px', margin: '3px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {currentSong.artist?.name}
                 </p>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
                 <Equalizer isPlaying={isPlaying} />
-                <button onClick={() => setLiked(!liked)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: liked ? '#1db954' : 'rgba(255,255,255,0.25)' }}>
+                <button onClick={() => setLiked(!liked)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: liked ? '#22d3ee' : 'rgba(255,255,255,0.25)' }}>
                   <FiHeart size={16} fill={liked ? 'currentColor' : 'none'} />
                 </button>
               </div>
@@ -355,8 +327,8 @@ export default function Player() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                 <button onClick={toggleShuffle} style={{ background: 'none', border: 'none', cursor: 'pointer', position: 'relative' }}>
-                  <FiShuffle size={16} style={{ color: shuffle ? '#1db954' : 'rgba(255,255,255,0.35)' }} />
-                  {shuffle && <span style={{ position: 'absolute', bottom: '-4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', background: '#1db954', borderRadius: '50%', boxShadow: '0 0 6px #1db954' }} />}
+                  <FiShuffle size={16} style={{ color: shuffle ? '#22d3ee' : 'rgba(255,255,255,0.35)' }} />
+                  {shuffle && <span style={{ position: 'absolute', bottom: '-4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', background: '#22d3ee', borderRadius: '50%', boxShadow: '0 0 6px #22d3ee' }} />}
                 </button>
 
                 <button onClick={playPrev} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.7)' }}>
@@ -367,10 +339,10 @@ export default function Player() {
                   onClick={togglePlay}
                   style={{
                     width: '40px', height: '40px', borderRadius: '50%',
-                    background: `linear-gradient(135deg, rgba(${neonColor},0.9), #1db954)`,
+                    background: `linear-gradient(135deg, rgba(${neonColor},0.9), #22d3ee)`,
                     border: 'none', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: `0 0 20px rgba(${neonColor},0.7), 0 0 40px rgba(29,185,84,0.4), inset 0 1px 0 rgba(255,255,255,0.15)`,
+                    boxShadow: `0 0 20px rgba(${neonColor},0.7), 0 0 40px rgba(34,211,238,0.4), inset 0 1px 0 rgba(255,255,255,0.15)`,
                   }}
                 >
                   {isPlaying
@@ -383,8 +355,8 @@ export default function Player() {
                 </button>
 
                 <button onClick={toggleRepeat} style={{ background: 'none', border: 'none', cursor: 'pointer', position: 'relative' }}>
-                  <RepeatIcon size={16} style={{ color: repeat !== 'none' ? '#1db954' : 'rgba(255,255,255,0.35)' }} />
-                  {repeat !== 'none' && <span style={{ position: 'absolute', bottom: '-4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', background: '#1db954', borderRadius: '50%', boxShadow: '0 0 6px #1db954' }} />}
+                  <RepeatIcon size={16} style={{ color: repeat !== 'none' ? '#22d3ee' : 'rgba(255,255,255,0.35)' }} />
+                  {repeat !== 'none' && <span style={{ position: 'absolute', bottom: '-4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', background: '#22d3ee', borderRadius: '50%', boxShadow: '0 0 6px #22d3ee' }} />}
                 </button>
               </div>
 
@@ -397,7 +369,7 @@ export default function Player() {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px' }}>
               <button onClick={toggleLyrics} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <FiMic size={15} style={{ color: showLyrics ? '#1db954' : 'rgba(255,255,255,0.25)' }} />
+                <FiMic size={15} style={{ color: showLyrics ? '#22d3ee' : 'rgba(255,255,255,0.25)' }} />
               </button>
               <button onClick={() => setVolume(volume === 0 ? 0.8 : 0)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
                 {volume === 0
@@ -405,7 +377,7 @@ export default function Player() {
                   : <FiVolume2 size={15} style={{ color: 'rgba(255,255,255,0.25)' }} />}
               </button>
               <div style={{ position: 'relative', width: '80px', height: '3px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', cursor: 'pointer' }}>
-                <div style={{ width: `${volume * 100}%`, height: '100%', background: `linear-gradient(90deg, rgba(${neonColor},0.8), #1db954)`, borderRadius: '2px', boxShadow: '0 0 8px #1db954' }} />
+                <div style={{ width: `${volume * 100}%`, height: '100%', background: `linear-gradient(90deg, rgba(${neonColor},0.8), #22d3ee)`, borderRadius: '2px', boxShadow: '0 0 8px #22d3ee' }} />
                 <input type="range" min={0} max={1} step={0.01} value={volume}
                   onChange={(e) => setVolume(Number(e.target.value))}
                   style={{ position: 'absolute', inset: 0, width: '100%', opacity: 0, cursor: 'pointer' }} />

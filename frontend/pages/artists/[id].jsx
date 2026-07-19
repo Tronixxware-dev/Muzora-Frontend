@@ -4,7 +4,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import { SongRow } from '../../components/ui/SongCard';
 import { usePlayerStore, useAuthStore } from '../../context/store';
 import api from '../../lib/api';
-import { FiPlay, FiUserPlus, FiUserCheck, FiMusic, FiDisc, FiUpload, FiX } from 'react-icons/fi';
+import { FiPlay, FiPause, FiUserPlus, FiUserCheck, FiMusic, FiDisc, FiUpload, FiX } from 'react-icons/fi';
 import Equalizer from '../../components/ui/Equalizer';
 import Link from 'next/link';
 
@@ -25,7 +25,7 @@ export default function ArtistPage() {
   const [following, setFollowing] = useState(false);
   const [loading,   setLoading]   = useState(true);
   const { user }  = useAuthStore();
-  const { playSong, currentSong, isPlaying } = usePlayerStore();
+  const { playSong, currentSong, isPlaying, togglePlay } = usePlayerStore();
 
   // --- Upload modal state ---
   const [showUpload,   setShowUpload]   = useState(false);
@@ -128,7 +128,7 @@ export default function ArtistPage() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center h-64">
-          <div className="w-8 h-8 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
         </div>
       </AppLayout>
     );
@@ -142,8 +142,17 @@ export default function ArtistPage() {
     );
   }
 
-  const isCurrentArtistPlaying =
-    currentSong?.artist?._id === id && isPlaying;
+  const currentSongArtistId = currentSong?.artist?._id || currentSong?.artist;
+  const isCurrentArtistActive = currentSongArtistId && String(currentSongArtistId) === String(id);
+  const isCurrentArtistPlaying = isCurrentArtistActive && isPlaying;
+
+  const handleMainPlayClick = () => {
+    if (isCurrentArtistActive) {
+      togglePlay();
+    } else if (songs[0]) {
+      playSong(songs[0], songs);
+    }
+  };
 
   return (
     <AppLayout>
@@ -157,7 +166,7 @@ export default function ArtistPage() {
               className="w-full h-full object-cover object-top"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-green-800 to-dark-400" />
+            <div className="w-full h-full bg-gradient-to-br from-cyan-800 to-dark-400" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         </div>
@@ -188,11 +197,15 @@ export default function ArtistPage() {
       {/* Action buttons */}
       <div className="flex items-center gap-4 mb-8">
         <button
-          onClick={() => songs[0] && playSong(songs[0], songs)}
-          className="w-14 h-14 bg-green-500 hover:bg-green-400 rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition-all"
+          onClick={handleMainPlayClick}
+          className="w-14 h-14 rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition-all"
+          style={{
+            background: 'linear-gradient(135deg, #22d3ee, #0e7490)',
+            boxShadow: '0 0 20px rgba(34,211,238,0.5), 0 0 40px rgba(34,211,238,0.25)',
+          }}
         >
           {isCurrentArtistPlaying ? (
-            <Equalizer isPlaying={true} size="sm" color="#000" />
+            <FiPause size={24} className="text-black" fill="currentColor" />
           ) : (
             <FiPlay size={24} className="text-black ml-1" fill="currentColor" />
           )}
@@ -203,7 +216,7 @@ export default function ArtistPage() {
             onClick={toggleFollow}
             className={`flex items-center gap-2 px-6 py-2.5 rounded-full border text-sm font-semibold transition-all ${
               following
-                ? 'border-green-500 text-green-400 hover:border-white hover:text-white'
+                ? 'border-cyan-500 text-cyan-400 hover:border-white hover:text-white'
                 : 'border-white/30 text-white hover:border-white'
             }`}
           >
@@ -216,7 +229,7 @@ export default function ArtistPage() {
         {isAdmin && (
           <button
             onClick={() => setShowUpload(true)}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full border border-green-500 text-green-400 text-sm font-semibold hover:bg-green-500 hover:text-black transition-all ml-auto"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full border border-cyan-500 text-cyan-400 text-sm font-semibold hover:bg-cyan-500 hover:text-black transition-all ml-auto"
           >
             <FiUpload size={16} /> Upload Song
           </button>
@@ -234,9 +247,9 @@ export default function ArtistPage() {
       {songs.length > 0 && (
         <section className="mb-10">
           <h2 className="text-white text-xl font-bold mb-4 flex items-center gap-2">
-            <FiMusic size={20} className="text-green-500" /> Popular
+            <FiMusic size={20} className="text-cyan-500" /> Popular
           </h2>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-2">
             {songs.slice(0, 5).map((song, i) => (
               <SongRow key={song._id} song={song} index={i} queue={songs} />
             ))}
@@ -248,7 +261,7 @@ export default function ArtistPage() {
       {albums.length > 0 && (
         <section className="mb-10">
           <h2 className="text-white text-xl font-bold mb-4 flex items-center gap-2">
-            <FiDisc size={20} className="text-green-500" /> Albums
+            <FiDisc size={20} className="text-cyan-500" /> Albums
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {albums.map((album) => (
@@ -314,7 +327,7 @@ export default function ArtistPage() {
                   type="text"
                   value={uploadForm.title}
                   onChange={(e) => setUploadForm((f) => ({ ...f, title: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-green-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500"
                   placeholder="Song title"
                   disabled={uploading}
                   required
@@ -328,7 +341,7 @@ export default function ArtistPage() {
                 <select
                   value={uploadForm.albumId}
                   onChange={(e) => setUploadForm((f) => ({ ...f, albumId: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-green-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500"
                   disabled={uploading}
                 >
                   <option value="">No album (single)</option>
@@ -347,7 +360,7 @@ export default function ArtistPage() {
                     type="text"
                     value={uploadForm.genre}
                     onChange={(e) => setUploadForm((f) => ({ ...f, genre: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-green-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500"
                     placeholder="Afrobeats"
                     disabled={uploading}
                   />
@@ -361,7 +374,7 @@ export default function ArtistPage() {
                     min="1"
                     value={uploadForm.trackNumber}
                     onChange={(e) => setUploadForm((f) => ({ ...f, trackNumber: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-green-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500"
                     placeholder="1"
                     disabled={uploading}
                   />
@@ -375,7 +388,7 @@ export default function ArtistPage() {
                 <textarea
                   value={uploadForm.lyrics}
                   onChange={(e) => setUploadForm((f) => ({ ...f, lyrics: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-green-500 resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-cyan-500 resize-none"
                   rows={3}
                   placeholder="Optional"
                   disabled={uploading}
@@ -390,7 +403,7 @@ export default function ArtistPage() {
                   type="file"
                   accept="audio/*"
                   onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-green-500 file:text-black file:text-xs file:font-semibold file:cursor-pointer"
+                  className="w-full text-sm text-gray-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-500 file:text-black file:text-xs file:font-semibold file:cursor-pointer"
                   disabled={uploading}
                   required
                 />
@@ -412,7 +425,7 @@ export default function ArtistPage() {
               <button
                 type="submit"
                 disabled={uploading}
-                className="mt-2 w-full bg-green-500 hover:bg-green-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold text-sm py-2.5 rounded-full transition-all flex items-center justify-center gap-2"
+                className="mt-2 w-full bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold text-sm py-2.5 rounded-full transition-all flex items-center justify-center gap-2"
               >
                 {uploading ? (
                   <>
